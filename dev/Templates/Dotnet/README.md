@@ -1,11 +1,11 @@
 # Windows App SDK WinUI 3 C# Templates
 
 Official WinUI 3 project and item templates for the
-[Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/),
-designed for use with the .NET CLI (`dotnet new`). This template pack provides
-the same starting points available in Visual Studio — blank apps, navigation
-views, MVVM scaffolding, tab-view shells, class libraries, unit test projects,
-and common WinUI UI items — right from the command line.
+[Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/).
+This template pack provides the same starting points available in Visual
+Studio — blank apps, navigation views, MVVM scaffolding, tab-view shells,
+class libraries, unit test projects, and common WinUI UI items — right from
+the command line.
 
 `dotnet run` launches the generated app with full MSIX package identity, so
 features that require it (notifications, background tasks, Windows AI APIs,
@@ -13,15 +13,21 @@ etc.) work the same as they would in a Visual Studio F5 deploy.
 
 ## Installation
 
-```shell
-dotnet new install Microsoft.WindowsAppSDK.WinUI.CSharp.Templates
+Install the WinApp CLI with WinGet:
+
+```powershell
+winget install Microsoft.winappcli --source winget
 ```
+
+`winapp new` installs this template pack automatically the first time you use
+it, so there is nothing else to set up.
 
 ## Available Templates
 
-### Project Templates
+Run `winapp new --list` to see every project template available — both the
+WinUI templates and the Reactor ones below.
 
-Get below list via `dotnet new list winui`
+### Project Templates
 
 | Short Name        | Description                                                              |
 |-------------------|--------------------------------------------------------------------------|
@@ -48,8 +54,6 @@ declarative, React-style way to build WinUI 3 apps in **pure C# — no XAML**.
 These templates scaffold a runnable Reactor app with optional MSIX packaging
 whose UI mirrors the matching WinUI 3 XAML templates.
 
-Get the list via `dotnet new list reactor`
-
 | Short Name         | Description                                                          |
 |--------------------|----------------------------------------------------------------------|
 | `reactor`          | Blank Reactor app (alias `reactor-blank`). Start here if unsure      |
@@ -58,8 +62,7 @@ Get the list via `dotnet new list reactor`
 | `reactor-tabview`  | Reactor app with a `TabView` shell whose tabs live in the title bar  |
 | `reactor-singlefile` | Blank Reactor app as a single `.cs` [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps), no `.csproj` |
 
-Each also has a `winui-reactor*` alias (e.g. `winui-reactor`, `winui-reactor-mvu`)
-so they show up under `dotnet new list winui` alongside the other WinUI templates.
+Each also has a `winui-reactor*` alias (e.g. `winui-reactor`, `winui-reactor-mvu`).
 
 Reactor apps are packaged (single-project MSIX) by default and reference the
 [`Microsoft.UI.Reactor`](https://www.nuget.org/packages/Microsoft.UI.Reactor)
@@ -100,7 +103,7 @@ inside a WinUI project folder or when `--project` points to one.
 ### Quickstart a new WinUI 3 APP
 
 ```powershell
-dotnet new winui -n MyApp
+winapp new -n MyApp
 cd MyApp
 
 # dotnet build
@@ -113,7 +116,7 @@ and launches it via AUMID activation — equivalent to F5 in Visual Studio.
 ### Quickstart a new Reactor app
 
 ```powershell
-dotnet new reactor -n MyReactorApp
+winapp new -t reactor -n MyReactorApp
 cd MyReactorApp
 dotnet run
 ```
@@ -162,8 +165,9 @@ dotnet new winui-dialog       -n ConfirmDialog     --project .\MyApp.csproj
 
 ### Choosing a Target Framework
 
-Generated projects target `net{N}.0-windows10.0.26100.0`, where `{N}` is
-selected at scaffold time via `--dotnet-version`:
+Generated projects target `net{N}.0-windows10.0.26100.0`. `winapp new`
+scaffolds against your installed .NET SDK's target framework. To choose one
+explicitly, scaffold with `dotnet new` and pass `--dotnet-version`:
 
 ```shell
 dotnet new winui --dotnet-version net10.0 -n MyApp
@@ -272,8 +276,20 @@ A single-file app (`reactor-singlefile`) has no `.csproj`: set them with
 `#:property` directives in the `.cs` file instead (for example
 `#:property WinAppRunNoLaunch=true`), or pass them to `dotnet run` with `-p:`.
 
+## Debugging in VS Code
+
+The app templates include a `.vscode/launch.json` with a **WinApp: Launch and
+Attach** configuration, so you can press <kbd>F5</kbd> in VS Code to build,
+deploy, and debug the generated app with full MSIX package identity —
+equivalent to F5 in Visual Studio.
+
+This requires the
+[WinApp extension](https://marketplace.visualstudio.com/items?itemName=Microsoft-WinAppCLI.winapp),
+which contributes the `winapp` debug type used by that configuration.
+
 ## Prerequisites
 
+- [WinApp CLI](https://github.com/microsoft/WinAppCli) - `winget install Microsoft.winappcli --source winget`
 - [.NET SDK](https://dotnet.microsoft.com/download) — `net10.0` or `net11.0`
 - Windows 10 version 1809 (build 17763) or later
 - **Developer Mode enabled** — required for `dotnet run` to register the loose-layout package.
@@ -281,6 +297,7 @@ A single-file app (`reactor-singlefile`) has no `.csproj`: set them with
 
 ## Resources
 
+- [WinApp CLI](https://github.com/microsoft/WinAppCli)
 - [Windows App SDK documentation](https://learn.microsoft.com/windows/apps/windows-app-sdk/)
 - [WinUI 3 documentation](https://learn.microsoft.com/windows/apps/winui/winui3/)
 - [Release notes](https://github.com/microsoft/WindowsAppSDK/releases)
@@ -291,13 +308,54 @@ A single-file app (`reactor-singlefile`) has no `.csproj`: set them with
 This template pack is built from the
 [WindowsAppSDK](https://github.com/microsoft/WindowsAppSDK) repository under
 `dev\Templates\Dotnet\`. Each directory under `templates` contains both
-the sources and `.template.config` metadata. The C# VSIX embeds this same
-NuGet pack and registers it with Visual Studio's template engine; there is no
-separate Visual Studio build for these templates. Experimental Reactor project
-templates appear in Visual Studio; `reactor-singlefile` remains CLI-only.
+the sources and `.template.config` metadata. The C# VSIX builds this
+NuGet pack with `IncludeReactorTemplates=false` and registers it with Visual
+Studio's template engine. Preview Reactor templates remain available in the
+standalone NuGet pack but are excluded from the VSIX. The VSIX's filtered pack
+uses a separate output directory so it does not overwrite the standalone pack.
 The two-project `.csproj` + `.wapproj` template is a VSIX-only
 exception that retains its existing `.vstemplate` implementation; it is not part
 of this NuGet pack.
+
+### Template localization
+
+Each `.template.config\template.json` is the English source of truth. Its
+localizable metadata is mirrored in a flat
+`.template.config\localize\templatestrings.json` handoff file next to the
+culture-specific sidecars. Keep the handoff file in sync whenever localizable
+metadata changes; review its keys and values against `template.json` as part of
+the source change. Mirror only translatable metadata, not every description
+field. Exclude version-only strings and standalone product names, such as
+`10.0.26100.0`, `Microsoft.Testing.Platform`, and `VSTest`; keep their original
+values in `template.json`. Descriptions containing prose, such as
+`Target .NET 10`, still need localization, with product names and version
+numbers preserved. The Touchdown upload submits these checked-in files; it does
+not regenerate them or verify their freshness. Stable `id` values on post
+actions and manual instructions are localization identities and must not be
+renumbered or reused.
+
+The existing upload is defined in `build\WindowsAppSDK-TDBuild.yml` and
+publishes the returned `LocalizedFiles` artifact. When queuing the pipeline,
+set the **Service Tree ID** (`serviceTreeId`) parameter to the ID confirmed by
+the service owner. It is passed through the shared template to
+`TouchdownBuildTask@5`; the empty default is not a valid service ID. For Azure
+CLI runs, supply `--parameters serviceTreeId=<confirmed-service-tree-id>`.
+The Touchdown task downloads LCT files into the staging directory for
+`LocStatusStaticAnalysis@1`. Review the run's **LocStatus Report** tab for
+resource and culture coverage and outstanding localization work. Static
+analysis does not enable enrichment or prove translation completeness; review
+the returned JSON separately. Keep LCT files as build artifacts, not source.
+The supported runtime cultures
+are `cs-CZ`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `ja-JP`, `ko-KR`, `pl-PL`,
+`pt-BR`, `ru-RU`, `tr-TR`, `zh-CN`, and `zh-TW`. Review the actual artifact
+paths and approved service-to-runtime culture mapping before importing. Before
+submission, have the localization owner confirm that the Touchdown team accepts
+the flat JSON format and preserves slash-delimited keys. The pipeline's
+relative-directory setting alone does not establish the return layout. Copy
+only reviewed JSON sidecars to
+`.template.config\localize\templatestrings.<culture>.json`, preserving existing
+translations and rejecting unknown or ambiguous cultures. No automatic
+translation commit or pull request is performed.
 
 ### Local Testing
 
